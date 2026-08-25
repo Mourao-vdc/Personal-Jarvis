@@ -1,16 +1,43 @@
-from pathlib import Path
+from core.brain import JarvisBrain
+from ui.indicators import StatusIndicator
 
-from dotenv import load_dotenv
-from openai import OpenAI
+def main():
+    jarvis = JarvisBrain()
+    indicator = StatusIndicator()
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+    print("=" * 50)
+    print("JARVIS ONLINE") 
+    print("Write 'exit' to close.")
+    print("=" * 50)
 
-client = OpenAI()
+    while True:
+        try:
+            user_input = input("\nYou: ").strip()
 
-response = client.responses.create(
-    model="gpt-5-mini",
-    input="Hello, JARVIS. Introduce yourself in one sentence."
-)
+            if not user_input:
+                continue
 
-print(response.output_text)
+            if user_input.lower() in ["exit", "quit", "shutdown", "goodbye"]:
+                print("JARVIS: See you soon boss.")
+                break
+
+            indicator.show("thinking", "Thinking")
+
+            try:
+                answer = jarvis.ask(user_input)
+                indicator.success()
+                print(f"JARVIS: {answer}")
+            except Exception:
+                indicator.error()
+                raise
+
+        except KeyboardInterrupt:
+            print("\n\nJARVIS: See you soon boss.")
+            break
+
+        except Exception as error:
+            print(f"\nErro: {error}")
+
+
+if __name__ == "__main__":
+    main()

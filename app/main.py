@@ -36,8 +36,7 @@ def main():
             break
 
         except Exception as error:
-            print(f"\nErro: {error}")
-
+            print(f"\nError: {error}")
 
 if __name__ == "__main__":
     main()

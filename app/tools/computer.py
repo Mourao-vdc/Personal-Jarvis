@@ -60,3 +60,22 @@ class ComputerTool:
 
         except Exception as error:
             return False, str(error)
+
+    def execute(self, tool_name, arguments):
+        if tool_name == "open_application":
+            return self.open_application(
+                arguments.get("application", "")
+            )
+
+        if tool_name == "open_website":
+            return self.open_website(
+                arguments.get("url", "")
+            )
+
+        if tool_name == "open_folder":
+            return self.open_folder(
+                arguments.get("folder", "")
+            )
+
+        return False, f"Unknown computer tool: {tool_name}"
+    

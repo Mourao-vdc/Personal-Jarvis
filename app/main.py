@@ -2,8 +2,8 @@ from core.brain import JarvisBrain
 from ui.indicators import StatusIndicator
 
 def main():
-    jarvis = JarvisBrain()
     indicator = StatusIndicator()
+    jarvis = JarvisBrain(status_callback=indicator.show)
 
     print("=" * 50)
     print("JARVIS ONLINE") 
@@ -21,12 +21,11 @@ def main():
                 print("JARVIS: See you soon boss.")
                 break
 
-            indicator.show("thinking", "Thinking")
-
             try:
                 answer = jarvis.ask(user_input)
                 indicator.success()
                 print(f"JARVIS: {answer}")
+
             except Exception:
                 indicator.error()
                 raise

@@ -15,16 +15,23 @@ load_dotenv(BASE_DIR / ".env")
 
 
 class JarvisBrain:
-    def __init__(self):
+    def __init__(self, status_callback=None):
         self.client = OpenAI()
         self.computer = ComputerTool()
         self.conversation = []
+        self.status_callback = status_callback
+
+    def _set_status(self, status, message):
+        if self.status_callback:
+            self.status_callback(status, message)
 
     def ask(self, user_message):
         self.conversation.append({
             "role": "user",
             "content": user_message
         })
+
+        self._set_status("thinking", "Thinking")
 
         response = self.client.responses.create(
             model="gpt-5-mini",
@@ -61,6 +68,24 @@ class JarvisBrain:
 
                 arguments = json.loads(item.arguments)
 
+                if item.name == "open_application":
+                    self._set_status(
+                        "processing",
+                        f"Opening {arguments.get('application', 'application')}"
+                    )
+
+                elif item.name == "open_website":
+                    self._set_status(
+                        "processing",
+                        "Opening website"
+                    )
+
+                elif item.name == "open_folder":
+                    self._set_status(
+                        "processing",
+                        f"Opening {arguments.get('folder', 'folder')}"
+                    )
+
                 result = self.computer.execute(
                     item.name,
                     arguments
@@ -77,6 +102,8 @@ class JarvisBrain:
 
             self.conversation.extend(response.output)
             self.conversation.extend(tool_outputs)
+
+            self._set_status("processing", "Processing")
 
             response = self.client.responses.create(
                 model="gpt-5-mini",
